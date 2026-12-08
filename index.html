@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="description" content="A personal collection of favourite movies, games, and music.">
+  <title>DIT — Personal Universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface-2: #171717;
+      --text: #f1eee9;
+      --muted: #89847e;
+      --accent: #c99562;
+      --line: rgba(241, 238, 233, .12);
+      --page-pad: clamp(22px, 5vw, 76px);
+      --display: "Space Grotesk", "Arial", sans-serif;
+      --body: "DM Sans", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, a { font: inherit; }
+    a { color: inherit; }
+
+    .site-nav {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      right: var(--page-pad);
+      display: flex;
+      gap: clamp(16px, 2.4vw, 34px);
+      align-items: center;
+      padding: 26px 0;
+      mix-blend-mode: difference;
+    }
+    .site-nav a {
+      position: relative;
+      color: rgba(241, 238, 233, .56);
+      font-family: var(--display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .19em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color .25s ease;
+    }
+    .site-nav a::after {
+      position: absolute;
+      right: 0;
+      bottom: -8px;
+      left: 0;
+      height: 1px;
+      background: var(--accent);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .25s ease;
+    }
+    .site-nav a:hover,
+    .site-nav a[aria-current="true"] { color: var(--text); }
+    .site-nav a[aria-current="true"]::after { transform: scaleX(1); }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: 100svh;
+      overflow: hidden;
+      place-items: center;
+      padding: 100px var(--page-pad);
+      isolation: isolate;
+    }
+    .hero::before {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      width: min(76vw, 820px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(201, 149, 98, .12);
+      border-radius: 50%;
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+    .hero::after {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      width: min(57vw, 610px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(241, 238, 233, .055);
+      border-radius: 50%;
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+    .hero-inner {
+      width: 100%;
+      max-width: 1320px;
+      text-align: center;
+    }
+    .greeting {
+      display: inline-block;
+      max-width: 100%;
+      margin: 0;
+      color: var(--text);
+      font-family: var(--display);
+      font-size: clamp(42px, 9.1vw, 132px);
+      font-weight: 500;
+      letter-spacing: -.085em;
+      line-height: .98;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .greeting.is-changing {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    .hero-mark {
+      width: 42px;
+      height: 1px;
+      margin: 42px auto 0;
+      background: var(--accent);
+    }
+
+    main { position: relative; }
+    .collection {
+      min-height: 86svh;
+      padding: clamp(90px, 12vw, 170px) 0 clamp(90px, 11vw, 150px);
+      border-top: 1px solid var(--line);
+      scroll-margin-top: 30px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 0 var(--page-pad);
+      margin: 0 auto clamp(34px, 5vw, 66px);
+      max-width: 1600px;
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(38px, 6.4vw, 86px);
+      font-weight: 500;
+      letter-spacing: -.075em;
+      line-height: .98;
+    }
+    .section-title span { color: var(--accent); }
+    .track-wrap { position: relative; }
+    .track {
+      display: flex;
+      gap: clamp(14px, 1.6vw, 24px);
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0 var(--page-pad) 20px;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: var(--page-pad);
+      scrollbar-width: none;
+      cursor: grab;
+      -webkit-overflow-scrolling: touch;
+    }
+    .track::-webkit-scrollbar { display: none; }
+    .track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+    .poster-card {
+      flex: 0 0 clamp(156px, 18vw, 244px);
+      min-width: 0;
+      scroll-snap-align: start;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .poster-card.is-visible { opacity: 1; transform: translateY(0); }
+    .poster-frame {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: var(--surface-2);
+      border: 1px solid rgba(241, 238, 233, .09);
+    }
+    .poster-frame::before,
+    .music-frame::before {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(201, 149, 98, 0);
+      content: "";
+      pointer-events: none;
+      transition: border-color .35s ease;
+      z-index: 2;
+    }
+    .poster-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 1;
+      transition: transform .55s cubic-bezier(.2,.7,.2,1), filter .55s ease;
+    }
+    .poster-frame img[hidden] { display: none; }
+    .poster-card:hover .poster-frame img { transform: scale(1.035); filter: saturate(1.04); }
+    .poster-card:hover .poster-frame::before,
+    .music-card:hover .music-frame::before { border-color: rgba(201, 149, 98, .5); }
+    .poster-card:hover .card-title,
+    .music-card:hover .card-title { color: var(--text); }
+    .card-title {
+      margin: 14px 0 0;
+      color: rgba(241, 238, 233, .72);
+      font-family: var(--display);
+      font-size: clamp(13px, 1.1vw, 15px);
+      font-weight: 500;
+      letter-spacing: -.025em;
+      line-height: 1.35;
+      transition: color .25s ease, transform .25s ease;
+    }
+    .poster-card:hover .card-title,
+    .music-card:hover .card-title { transform: translateY(-2px); }
+
+    .music-card {
+      flex: 0 0 clamp(156px, 18vw, 244px);
+      min-width: 0;
+      scroll-snap-align: start;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .music-card.is-visible { opacity: 1; transform: translateY(0); }
+    .music-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid rgba(241, 238, 233, .09);
+    }
+    .music-frame.is-loading::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      border: 1px solid rgba(201, 149, 98, .2);
+      border-top-color: rgba(201, 149, 98, .75);
+      border-radius: 50%;
+      content: "";
+      animation: spin 1.3s linear infinite;
+      transform: translate(-50%, -50%);
+    }
+    @keyframes spin { to { rotate: 360deg; } }
+    .music-cover-button {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    .music-cover-button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -4px;
+    }
+    .music-cover-button img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .55s cubic-bezier(.2,.7,.2,1), filter .35s ease;
+    }
+    .music-card:hover .music-cover-button img { transform: scale(1.035); }
+    .play-symbol {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid rgba(241, 238, 233, .72);
+      border-radius: 50%;
+      background: rgba(10, 10, 10, .72);
+      backdrop-filter: blur(5px);
+      transition: border-color .25s ease, background .25s ease;
+    }
+    .play-symbol::before {
+      width: 0;
+      height: 0;
+      margin-left: 3px;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 8px solid var(--text);
+      content: "";
+    }
+    .music-cover-button[aria-pressed="true"] .play-symbol {
+      border-color: var(--accent);
+      background: rgba(10, 10, 10, .9);
+    }
+    .music-cover-button[aria-pressed="true"] .play-symbol::before {
+      width: 9px;
+      height: 12px;
+      margin: 0;
+      border: 0;
+      border-right: 3px solid var(--accent);
+      border-left: 3px solid var(--accent);
+    }
+    .progress-track {
+      position: absolute;
+      z-index: 3;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: rgba(241, 238, 233, .18);
+      pointer-events: none;
+    }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: var(--accent);
+      transition: width .1s linear;
+    }
+    .artist-name {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .02em;
+      line-height: 1.4;
+    }
+
+    @media (min-width: 1500px) {
+      .poster-card, .music-card { flex-basis: 250px; }
+    }
+    @media (max-width: 640px) {
+      .site-nav { top: 0; right: 20px; gap: 15px; padding-top: 22px; }
+      .site-nav a { font-size: 9px; letter-spacing: .14em; }
+      .hero { min-height: 100svh; padding-inline: 22px; }
+      .hero::before { width: 90vw; }
+      .hero::after { width: 68vw; }
+      .greeting { font-size: clamp(42px, 12vw, 72px); letter-spacing: -.075em; }
+      .hero-mark { margin-top: 30px; }
+      .collection { min-height: auto; padding-top: 92px; padding-bottom: 92px; }
+      .section-head { margin-bottom: 30px; }
+      .section-title { font-size: clamp(39px, 11vw, 58px); }
+      .track { gap: 13px; padding-bottom: 15px; }
+      .poster-card, .music-card { flex-basis: 42vw; }
+      .card-title { margin-top: 10px; font-size: 13px; }
+      .artist-name { font-size: 10px; }
+      .play-symbol { right: 10px; bottom: 10px; width: 34px; height: 34px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .poster-card, .music-card { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Collections">
+    <a href="#movie" data-nav="movie">movie</a>
+    <a href="#game" data-nav="game">game</a>
+    <a href="#music" data-nav="music">music</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <h1 class="greeting" id="greeting" aria-live="polite">welcome to my website</h1>
+      <div class="hero-mark" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="collection" id="movie" aria-labelledby="movie-title">
+      <div class="section-head">
+        <h2 class="section-title" id="movie-title">my fav <span>movie</span></h2>
+      </div>
+      <div class="track-wrap">
+        <div class="track" id="movie-track" aria-label="Favourite movies"></div>
+      </div>
+    </section>
+
+    <section class="collection" id="game" aria-labelledby="game-title">
+      <div class="section-head">
+        <h2 class="section-title" id="game-title">my fav <span>game</span></h2>
+      </div>
+      <div class="track-wrap">
+        <div class="track" id="game-track" aria-label="Favourite games"></div>
+      </div>
+    </section>
+
+    <section class="collection" id="music" aria-labelledby="music-title">
+      <div class="section-head">
+        <h2 class="section-title" id="music-title">my fav <span>music</span></h2>
+      </div>
+      <div class="track-wrap">
+        <div class="track" id="music-track" aria-label="Favourite music"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Collection data — keep local poster and game artwork in /assets.
+    const movies = [
+      { title: "The Odyssey (2026)", file: "the-odyssey-2026.jpg", remote: "https://dx35vtwkllhj9.cloudfront.net/universalstudios/the-odyssey/images/regions/ca/onesheet.jpg" },
+      { title: "The Dark Knight (2008)", file: "the-dark-knight-2008.jpg", remote: "https://pixieposters.co.uk/cdn/shop/files/the_dark_knight-p218439_f76348f8-02af-4331-8295-22013ae584cd_2048x.jpg?v=1717604769" },
+      { title: "World War Z (2013)", file: "world-war-z-2013.jpg", remote: "https://m.media-amazon.com/images/S/pv-target-images/b710218af07be92d581a3658e3eb4082df0547c02751352e21e111a1ec109882.jpg", remotes: ["https://www.kinofilms.ua/images/photos/w680/308134.jpg"] },
+      { title: "The Conjuring (2013)", file: "the-conjuring-2013.jpg", remote: "https://img-s2.onedio.com/id-63a9958dc46bfdf1089cef11/rev-0/w-600/h-888/f-jpg/s-9aa217ec190966d2005680afc39c50e648750586.jpg" },
+      { title: "It (2017)", file: "it-2017.jpg", remote: "https://image.tmdb.org/t/p/original/zcEDDVIIAu9DP1i6ELqYbqAEkk1.jpg" },
+      { title: "Casino Royale (2006)", file: "casino-royale-2006.jpg", remote: "https://www.vintagemovieposters.co.uk/wp-content/uploads/2022/09/IMG_8055-968x1447.jpeg" },
+      { title: "Furious 7 (2015)", file: "furious-7-2015.jpg", remote: "https://image.tmdb.org/t/p/original/rOlK2phzYfmAQMGOrf7QfVXdj1z.jpg" }
+    ];
+
+    const games = [
+      { title: "The Last of Us Part II", file: "the-last-of-us-part-ii.jpg", remote: "https://media.gamestop.com/i/gamestop/11097389/The-Last-of-Us-Part-II" },
+      { title: "Red Dead Redemption 2", file: "red-dead-redemption-2.jpg", remote: "https://www.games2egypt.com/Images/Products/27328?fileFormat=2&height=700&v=637264699246430000", remotes: ["https://static01.galaxus.com/productimages/3/1/0/4/3/7/4/9/GAME-Red-Dead-Redemption-2-CIAB-H-003.xxl3.jpeg_sea.jpeg", "https://cdn.mobygames.com/covers/8361038-red-dead-redemption-ii-windows-front-cover.jpg"] },
+      { title: "Grand Theft Auto V", file: "grand-theft-auto-v.jpg", remote: "https://images.fie.futurecdn.net/models/b0f2fd64edaf2f4f16124569b152f0dc41e461f4.jpg", remotes: ["https://www.mobygames.com/images/covers/l/323457-grand-theft-auto-v-windows-front-cover.jpg"] },
+      { title: "Resident Evil 7", file: "resident-evil-7.webp", remote: "https://i.3djuegos.com/juegos/10423/resident_evil_7/fotos/ficha/resident_evil_7-5898772.webp" },
+      { title: "FIFA 23", file: "fifa-23.jpg", remote: "https://i.3djuegos.com/juegos/18521/fifa_23/fotos/ficha/fifa_23-5756986.jpg" },
+      { title: "God of War Ragnarök", file: "god-of-war-ragnarok.jpg", remote: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2322010/library_600x900_2x.jpg" },
+      { title: "Uncharted 4: A Thief's End", file: "uncharted-4-a-thiefs-end.jpg", remote: "https://bitjumpgames.com/cdn/shop/files/10095070-uncharted-4-a-thiefs-end-playstation-4-front-cover_7a0f7fda-238f-4283-812b-2a6e58d90fd3.jpg?v=1761602386&width=1500" }
+    ];
+
+    const music = [
+      { title: "I Was Never There", artist: "The Weeknd", lookupArtists: ["The Weeknd, Gesaffelstein", "The Weeknd & Gesaffelstein"] },
+      { title: "Moth to a Flame", artist: "The Weeknd", lookupTitle: "Moth To A Flame", lookupArtists: ["Swedish House Mafia & The Weeknd", "Swedish House Mafia, The Weeknd"] },
+      { title: "The Hills", artist: "The Weeknd" },
+      { title: "After Hours", artist: "The Weeknd" },
+      { title: "Blinding Lights", artist: "The Weeknd", preferredCollectionNames: ["After Hours", "After Hours (Deluxe)"] },
+      { title: "Heaven and Back", artist: "Chase Atlantic", lookupTitle: "HEAVEN AND BACK" },
+      { title: "Friends", artist: "Chase Atlantic", lookupTitle: "Friends" },
+      { title: "Consume", artist: "Chase Atlantic", lookupTitle: "Consume (feat. GOON DES GARCONS*)" },
+      { title: "Loser", artist: "Tame Impala" },
+      { title: "Let It Happen", artist: "Tame Impala" },
+      { title: "Dracula", artist: "Tame Impala" }
+    ];
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const greetingEl = document.getElementById("greeting");
+    const greetings = ["welcome to my website", "hi, welcome to my page", "yoo, i'm dit"];
+    let greetingIndex = 0;
+
+    // Rotate the hero greeting without running when reduced motion is preferred.
+    if (!reduceMotion) {
+      window.setInterval(() => {
+        greetingEl.classList.add("is-changing");
+        window.setTimeout(() => {
+          greetingIndex = (greetingIndex + 1) % greetings.length;
+          greetingEl.textContent = greetings[greetingIndex];
+          greetingEl.classList.remove("is-changing");
+        }, 560);
+      }, 3000);
+    }
+
+    function createPosterCard(item, folder) {
+      const card = document.createElement("article");
+      card.className = "poster-card reveal";
+      const frame = document.createElement("div");
+      frame.className = "poster-frame";
+      const img = document.createElement("img");
+      img.alt = item.title;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+
+      // Try the local asset first, then verified real-world artwork sources.
+      const sources = [
+        `assets/${folder}/${item.file}`,
+        ...(item.remote ? [item.remote] : []),
+        ...(item.remotes || [])
+      ];
+      let sourceIndex = 0;
+      const tryNextSource = () => {
+        if (sourceIndex < sources.length) {
+          img.hidden = false;
+          img.src = sources[sourceIndex++];
+        } else {
+          img.hidden = true;
+          frame.classList.add("image-unavailable");
+        }
+      };
+      img.addEventListener("error", tryNextSource);
+      tryNextSource();
+
+      const title = document.createElement("h3");
+      title.className = "card-title";
+      title.textContent = item.title;
+      frame.append(img);
+      card.append(frame, title);
+      return card;
+    }
+
+    movies.forEach(item => document.getElementById("movie-track").append(createPosterCard(item, "movies")));
+    games.forEach(item => document.getElementById("game-track").append(createPosterCard(item, "games")));
+
+    // A single audio element enforces one song at a time.
+    const player = new Audio();
+    player.preload = "none";
+    let activeMusicCard = null;
+    let activeMusicButton = null;
+    let activeProgress = null;
+
+    const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+
+    function resetActiveMusic() {
+      if (activeMusicButton) {
+        activeMusicButton.setAttribute("aria-pressed", "false");
+        activeMusicButton.setAttribute("aria-label", activeMusicButton.dataset.playLabel);
+      }
+      if (activeProgress) activeProgress.style.width = "0%";
+      if (activeMusicCard) activeMusicCard.classList.remove("is-playing");
+      activeMusicCard = null;
+      activeMusicButton = null;
+      activeProgress = null;
+    }
+
+    const normaliseMetadata = value => String(value || "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+
+    function getITunesCache(url) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(`dit-itunes-v2:${url}`) || "null");
+        if (cached && cached.savedAt && Date.now() - cached.savedAt < 7 * 24 * 60 * 60 * 1000) {
+          return cached.data;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function setITunesCache(url, data) {
+      try {
+        localStorage.setItem(`dit-itunes-v2:${url}`, JSON.stringify({
+          savedAt: Date.now(),
+          data
+        }));
+      } catch (_) {}
+    }
+
+    // JSONP fallback supports browsers or local servers that block cross-origin fetch.
+    function requestITunesJsonp(url, index) {
+      return new Promise((resolve, reject) => {
+        const callbackName = `ditITunes_${index}_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        const script = document.createElement("script");
+        let settled = false;
+        const cleanup = () => {
+          delete window[callbackName];
+          script.remove();
+          window.clearTimeout(timeoutId);
+        };
+        const timeoutId = window.setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error("iTunes JSONP timeout"));
+        }, 12000);
+
+        window[callbackName] = data => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(data);
+        };
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error("iTunes JSONP failed"));
+        };
+        script.src = `${url}&callback=${callbackName}`;
+        document.head.append(script);
+      });
+    }
+
+    async function requestITunes(url, index) {
+      const cached = getITunesCache(url);
+      if (cached) return cached;
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 9000);
+        const response = await fetch(url, { signal: controller.signal });
+        window.clearTimeout(timeoutId);
+        if (!response.ok) throw new Error(`iTunes request failed: ${response.status}`);
+        const data = await response.json();
+        if (data && Array.isArray(data.results) && data.results.length) setITunesCache(url, data);
+        return data;
+      } catch (_) {
+        const data = await requestITunesJsonp(url, index);
+        if (data && Array.isArray(data.results) && data.results.length) setITunesCache(url, data);
+        return data;
+      }
+    }
+
+    function buildITunesQueries(song) {
+      const expectedTrack = song.lookupTitle || song.title;
+      const artistNames = [...new Set([...(song.lookupArtists || []), song.artist])];
+      const queries = [];
+      const add = (term, country, attribute = "") => {
+        const params = new URLSearchParams({
+          term,
+          entity: "song",
+          limit: "50",
+          country
+        });
+        if (attribute) params.set("attribute", attribute);
+        const url = `https://itunes.apple.com/search?${params.toString()}`;
+        if (!queries.some(query => query.url === url)) queries.push({ url });
+      };
+
+      // Search exact title + credited artist first, then broaden the query/store.
+      artistNames.forEach((artist, artistIndex) => {
+        add(`${expectedTrack} ${artist}`, "us");
+        if (artistIndex === 0) add(`${expectedTrack} ${artist}`, "id");
+      });
+      add(`${song.title} ${song.artist}`, "us");
+      add(song.title, "us", "songTerm");
+      add(song.title, "id", "songTerm");
+      add(song.title, "gb", "songTerm");
+      add(song.artist, "us", "artistTerm");
+      add(song.artist, "id", "artistTerm");
+
+      return queries;
+    }
+
+    function findExactITunesTrack(data, song) {
+      const acceptedTitles = [song.lookupTitle, song.title]
+        .filter(Boolean)
+        .map(normaliseMetadata);
+      const acceptedArtists = [...new Set([...(song.lookupArtists || []), song.artist])]
+        .map(normaliseMetadata);
+
+      const exactMatches = (data.results || []).filter(result => {
+        const titleMatch = acceptedTitles.includes(normaliseMetadata(result.trackName));
+        const resultArtist = normaliseMetadata(result.artistName);
+        const artistMatch = acceptedArtists.some(artist => {
+          if (resultArtist === artist) return true;
+          // Some Apple storefronts split credited artists differently.
+          return String(result.artistName || "")
+            .split(/,|&| feat\.? | featuring /i)
+            .some(part => normaliseMetadata(part) === artist);
+        });
+        return titleMatch && artistMatch && result.artworkUrl100;
+      });
+
+      const preferredCollections = (song.preferredCollectionNames || []).map(normaliseMetadata);
+      const rankedMatches = exactMatches
+        .map(result => {
+          const collectionName = normaliseMetadata(result.collectionName);
+          const collectionScore = preferredCollections.includes(collectionName) ? 2 : 0;
+          const previewScore = result.previewUrl ? 1 : 0;
+          return { result, score: collectionScore * 10 + previewScore };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      return rankedMatches[0]?.result || null;
+    }
+
+    async function lookupITunesTrack(song, index) {
+      const queries = buildITunesQueries(song);
+      let coverFallback = null;
+      for (let queryIndex = 0; queryIndex < queries.length; queryIndex++) {
+        try {
+          const data = await requestITunes(queries[queryIndex].url, index);
+          const match = findExactITunesTrack(data, song);
+          if (match && match.previewUrl) return match;
+          if (match && !coverFallback) coverFallback = match;
+        } catch (_) {
+          // Continue to the next exact-title query/store if one request fails.
+        }
+        if (queryIndex < queries.length - 1) await wait(300);
+      }
+      return coverFallback;
+    }
+
+    // Queue lookups to avoid sending every iTunes request at the same instant.
+    let musicLookupQueue = Promise.resolve();
+
+    function createMusicCard(song, index) {
+      const card = document.createElement("article");
+      card.className = "music-card reveal";
+      const frame = document.createElement("div");
+      frame.className = "music-frame is-loading";
+      frame.setAttribute("aria-busy", "true");
+      const title = document.createElement("h3");
+      title.className = "card-title";
+      title.textContent = song.title;
+      const artist = document.createElement("p");
+      artist.className = "artist-name";
+      artist.textContent = song.artist;
+      card.append(frame, title, artist);
+      document.getElementById("music-track").append(card);
+
+      const lookupTask = musicLookupQueue.then(() => lookupITunesTrack(song, index));
+      musicLookupQueue = lookupTask.catch(() => null).then(() => wait(350));
+
+      lookupTask.then(match => {
+        frame.classList.remove("is-loading");
+        frame.setAttribute("aria-busy", "false");
+        if (!match) {
+          frame.classList.add("image-unavailable");
+          return;
+        }
+
+        // Artwork and audio are taken from this same exact iTunes result.
+        const originalArtwork = match.artworkUrl100;
+        const coverUrl = originalArtwork
+          .replace(/100x100bb/i, "600x600bb")
+          .replace(/100x100/i, "600x600");
+
+        const image = document.createElement("img");
+        image.src = coverUrl;
+        image.alt = `${song.title} — ${song.artist}`;
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.referrerPolicy = "no-referrer";
+        image.addEventListener("error", () => {
+          if (image.src !== originalArtwork) image.src = originalArtwork;
+        }, { once: true });
+
+        if (!match.previewUrl) {
+          image.style.width = "100%";
+          image.style.height = "100%";
+          image.style.objectFit = "cover";
+          frame.append(image);
+          return;
+        }
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "music-cover-button";
+        button.dataset.playLabel = `Play ${song.title} by ${song.artist}`;
+        button.setAttribute("aria-label", button.dataset.playLabel);
+        button.setAttribute("aria-pressed", "false");
+
+        const playSymbol = document.createElement("span");
+        playSymbol.className = "play-symbol";
+        playSymbol.setAttribute("aria-hidden", "true");
+        button.append(image, playSymbol);
+
+        const progressTrack = document.createElement("div");
+        progressTrack.className = "progress-track";
+        progressTrack.setAttribute("aria-hidden", "true");
+        const progressFill = document.createElement("div");
+        progressFill.className = "progress-fill";
+        progressTrack.append(progressFill);
+        frame.append(button, progressTrack);
+
+        const togglePlayback = () => {
+          const isCurrent = activeMusicButton === button;
+
+          if (isCurrent && !player.paused) {
+            player.pause();
+            button.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-label", button.dataset.playLabel);
+            card.classList.remove("is-playing");
+            return;
+          }
+
+          if (isCurrent && player.paused) {
+            player.play().then(() => {
+              button.setAttribute("aria-pressed", "true");
+              button.setAttribute("aria-label", `Pause ${song.title} by ${song.artist}`);
+              card.classList.add("is-playing");
+            }).catch(() => resetActiveMusic());
+            return;
+          }
+
+          player.pause();
+          if (player.src) player.currentTime = 0;
+          resetActiveMusic();
+          player.src = match.previewUrl;
+          activeMusicCard = card;
+          activeMusicButton = button;
+          activeProgress = progressFill;
+          player.load();
+          player.play().then(() => {
+            button.setAttribute("aria-pressed", "true");
+            button.setAttribute("aria-label", `Pause ${song.title} by ${song.artist}`);
+            card.classList.add("is-playing");
+          }).catch(() => resetActiveMusic());
+        };
+
+        button.addEventListener("click", togglePlayback);
+
+        // The song title and artist label also activate the same accessible player.
+        [title, artist].forEach(textTarget => {
+          textTarget.style.cursor = "pointer";
+          textTarget.addEventListener("click", togglePlayback);
+        });
+      }).catch(() => {
+        frame.classList.remove("is-loading");
+        frame.setAttribute("aria-busy", "false");
+        frame.classList.add("image-unavailable");
+      });
+
+      return card;
+    }
+
+    music.forEach(createMusicCard);
+
+    player.addEventListener("timeupdate", () => {
+      if (activeProgress && Number.isFinite(player.duration) && player.duration > 0) {
+        activeProgress.style.width = `${(player.currentTime / player.duration) * 100}%`;
+      }
+    });
+    player.addEventListener("ended", () => {
+      resetActiveMusic();
+      player.currentTime = 0;
+    });
+    player.addEventListener("error", () => {
+      resetActiveMusic();
+    });
+
+    // Reveal cards as they enter the viewport.
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(card => revealObserver.observe(card));
+
+    // Native horizontal scrolling plus mouse dragging on desktop.
+    document.querySelectorAll(".track").forEach(track => {
+      let pointerDown = false;
+      let startX = 0;
+      let startScroll = 0;
+      let dragged = false;
+      track.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "mouse" || event.button !== 0) return;
+        pointerDown = true;
+        startX = event.clientX;
+        startScroll = track.scrollLeft;
+        dragged = false;
+        track.classList.add("is-dragging");
+        track.setPointerCapture(event.pointerId);
+      });
+      track.addEventListener("pointermove", event => {
+        if (!pointerDown) return;
+        const distance = event.clientX - startX;
+        if (Math.abs(distance) > 6) dragged = true;
+        track.scrollLeft = startScroll - distance;
+      });
+      track.addEventListener("click", event => {
+        if (!dragged) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dragged = false;
+      }, true);
+      const stopDragging = () => {
+        pointerDown = false;
+        track.classList.remove("is-dragging");
+      };
+      track.addEventListener("pointerup", stopDragging);
+      track.addEventListener("pointercancel", stopDragging);
+      track.addEventListener("lostpointercapture", stopDragging);
+    });
+
+    // Keep the small navigation in sync with the section currently in view.
+    const navLinks = [...document.querySelectorAll("[data-nav]")];
+    const sectionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach(link => {
+          const active = link.dataset.nav === entry.target.id;
+          if (active) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-35% 0px -50% 0px", threshold: 0 });
+    document.querySelectorAll(".collection").forEach(section => sectionObserver.observe(section));
+
+    navLinks.forEach(link => {
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        document.querySelector(link.getAttribute("href")).scrollIntoView({
+          behavior: reduceMotion ? "auto" : "smooth",
+          block: "start"
+        });
+      });
+    });
+  </script>
+</body>
+</html>
